@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CIN &amp; LLPIN Checker | FileSure</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
+  <!-- Header -->
+  <header class="border-b border-slate-200 bg-white">
+    <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white">
+            FS
+          </span>
+          <h1 class="text-lg font-semibold tracking-tight text-slate-900 sm:text-xl">
+            CIN &amp; LLPIN Checker
+          </h1>
+        </div>
+        <p class="mt-0.5 text-xs text-slate-500 sm:text-sm">
+          Validate and decode Indian Corporate &amp; LLP Identification Numbers
+        </p>
+      </div>
+      <span class="hidden rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700 sm:inline-flex">
+        FileSure Placement Project
+      </span>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+    <!-- Input Card -->
+    <section class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <label for="id-input" class="text-sm font-semibold text-slate-800">
+          Enter CIN or LLPIN <span class="font-normal text-slate-500">(one per line, or comma-separated)</span>
+        </label>
+
+        <!-- Sample Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-medium text-slate-500">Try sample:</span>
+          <button
+            type="button"
+            data-sample="cin"
+            class="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+          >
+            Valid CIN
+          </button>
+          <button
+            type="button"
+            data-sample="llpin"
+            class="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+          >
+            Valid LLPIN
+          </button>
+          <button
+            type="button"
+            data-sample="roc2026"
+            class="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+          >
+            2026 RoC Codes
+          </button>
+          <button
+            type="button"
+            data-sample="bulk"
+            class="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+          >
+            Mixed Bulk
+          </button>
+        </div>
+      </div>
+
+      <!-- Bulk Textarea -->
+      <textarea
+        id="id-input"
+        rows="4"
+        placeholder="U72900MH2021PTC365432&#10;AAA-1234&#10;L17110MH1973PLC019786"
+        class="mt-3 w-full resize-y rounded-lg border border-slate-300 bg-slate-50/50 p-3 font-mono text-sm uppercase tracking-wide text-slate-900 placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+      ></textarea>
+
+      <!-- Action Row -->
+      <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p id="input-hint" class="text-xs text-slate-500">
+          CIN: 21 characters &bull; LLPIN: 3 letters + 4 digits (hyphen optional)
+        </p>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="clear-btn"
+            class="flex-1 rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 sm:flex-none"
+          >
+            Clear
+          </button>
+          <button
+            type="button"
+            id="check-btn"
+            class="flex-1 rounded-lg bg-indigo-600 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:flex-none"
+          >
+            Validate IDs
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Summary Stats (hidden until results exist) -->
+    <section id="summary-section" class="hidden grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+      <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <p class="text-xs font-medium text-slate-500">Total Checked</p>
+        <p id="stat-total" class="mt-1 font-mono text-2xl font-semibold text-slate-900">0</p>
+      </div>
+      <div class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 shadow-sm">
+        <p class="text-xs font-medium text-emerald-700">Valid</p>
+        <p id="stat-valid" class="mt-1 font-mono text-2xl font-semibold text-emerald-700">0</p>
+      </div>
+      <div class="rounded-xl border border-rose-200 bg-rose-50/50 p-4 shadow-sm">
+        <p class="text-xs font-medium text-rose-700">Invalid</p>
+        <p id="stat-invalid" class="mt-1 font-mono text-2xl font-semibold text-rose-700">0</p>
+      </div>
+      <div class="rounded-xl border border-indigo-200 bg-indigo-50/50 p-4 shadow-sm">
+        <p class="text-xs font-medium text-indigo-700">CIN / LLPIN</p>
+        <p id="stat-split" class="mt-1 font-mono text-2xl font-semibold text-indigo-700">0 / 0</p>
+      </div>
+    </section>
+
+    <!-- Results Section -->
+    <section id="results-section" class="space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-semibold text-slate-800">Results</h2>
+        <button
+          type="button"
+          id="copy-results-btn"
+          class="hidden rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
+        >
+          Copy Summary
+        </button>
+      </div>
+
+      <!-- Empty State -->
+      <div
+        id="empty-state"
+        class="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center"
+      >
+        <p class="text-sm font-medium text-slate-700">No IDs checked yet</p>
+        <p class="mt-1 text-xs text-slate-500">
+          Paste one or more CINs/LLPINs above, or click a sample button to test.
+        </p>
+      </div>
+
+      <!-- Dynamic Result Cards Container -->
+      <div id="results-container" class="space-y-3"></div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mx-auto max-w-5xl px-4 py-6 text-center text-xs text-slate-400 sm:px-6">
+    Offline structural validator &amp; parser. Zero build step &bull; Runs natively on GitHub Pages.
+  </footer>
+
+  <!-- App Entry Point -->
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
